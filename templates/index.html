@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VintedPro Analytics - Dashboard Premium</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Styles inchangés - identiques à votre code */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #0f0f1a;
+            color: #fff;
+        }
+
+        /* App Container */
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: rgba(20, 20, 35, 0.95);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .logo {
+            padding: 30px 25px;
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #9f7aea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .nav-menu {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #a0aec0;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            margin: 5px 0;
+        }
+
+        .nav-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #fff;
+            border-left-color: #667eea;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(102, 126, 234, 0.2), transparent);
+            color: #fff;
+            border-left-color: #667eea;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            width: 25px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(20, 20, 35, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #fff, #a0aec0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            cursor: pointer;
+        }
+
+        .profile-info {
+            text-align: right;
+        }
+
+        .profile-name {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .profile-role {
+            font-size: 13px;
+            color: #a0aec0;
+        }
+
+        .profile-pic {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea, #9f7aea);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-card {
+            background: rgba(20, 20, 35, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 18px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #667eea, #9f7aea);
+        }
+
+        .kpi-title {
+            color: #a0aec0;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .kpi-change {
+            color: #48bb78;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .chart-card {
+            background: rgba(20, 20, 35, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .chart-title {
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .chart-period {
+            color: #a0aec0;
+            font-size: 11px;
+            background: rgba(255,255,255,0.1);
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        canvas {
+            max-height: 450px !important;
+            width: 100% !important;
+        }
+
+        /* Revenue Card */
+        .revenue-card {
+            background: linear-gradient(135deg, #667eea, #9f7aea);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .revenue-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 150px;
+            height: 150px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .revenue-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .revenue-amount {
+            font-size: 40px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .revenue-percent {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .revenue-footer {
+            display: flex;
+            gap: 20px;
+            font-size: 12px;
+        }
+
+        /* Platform Cards */
+        .platform-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .platform-card {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .platform-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .platform-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .platform-icon.vinted {
+            background: rgba(0,102,255,0.2);
+            color: #0066FF;
+        }
+
+        .platform-icon.lbc {
+            background: rgba(255,107,0,0.2);
+            color: #FF6B00;
+        }
+
+        .platform-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .platform-amount {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .platform-count {
+            color: #a0aec0;
+            font-size: 12px;
+        }
+
+        .platform-change {
+            font-size: 14px;
+            font-weight: 600;
+            color: #48bb78;
+        }
+
+        /* Add Sale Form */
+        .add-sale-section {
+            background: rgba(20, 20, 35, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            color: #fff;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            color: #a0aec0;
+            font-size: 12px;
+        }
+
+        .form-control {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: #fff;
+            font-size: 13px;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #9f7aea);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #a0aec0;
+            padding: 8px 15px;
+            font-size: 12px;
+        }
+
+        .btn-outline:hover {
+            border-color: #667eea;
+            color: #fff;
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        /* Sales Table */
+        .sales-table-section {
+            background: rgba(20, 20, 35, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .table-title {
+            color: #fff;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            color: #a0aec0;
+            font-weight: 500;
+            font-size: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        td {
+            padding: 12px;
+            color: #fff;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 13px;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-vinted {
+            background: rgba(0, 102, 255, 0.2);
+            color: #0066FF;
+        }
+
+        .badge-lbc {
+            background: rgba(255, 107, 0, 0.2);
+            color: #FF6B00;
+        }
+
+        .delete-btn {
+            color: #f56565;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all 0.3s;
+            font-size: 12px;
+        }
+
+        .delete-btn:hover {
+            background: rgba(245, 101, 101, 0.1);
+        }
+
+        /* Stock Grid */
+        .stock-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stock-card {
+            background: rgba(20, 20, 35, 0.7);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .stock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .stock-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .stock-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stock-details {
+            display: flex;
+            justify-content: space-between;
+            color: #a0aec0;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .stock-quantity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .quantity-input {
+            width: 80px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 6px;
+            padding: 6px;
+            color: #fff;
+            text-align: center;
+        }
+
+        .stock-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Chat IA */
+        .chat-container {
+            height: 400px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 15px;
+            padding: 20px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+        }
+
+        .message.ai {
+            justify-content: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 15px;
+            font-size: 13px;
+        }
+
+        .ai .message-content {
+            background: rgba(102, 126, 234, 0.2);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .user .message-content {
+            background: linear-gradient(135deg, #667eea, #9f7aea);
+            color: white;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 15px;
+            color: #fff;
+        }
+
+        /* Profil */
+        .profile-section {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+
+        .profile-card {
+            background: rgba(20, 20, 35, 0.7);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, #667eea, #9f7aea);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 50px;
+            margin: 0 auto 20px;
+            cursor: pointer;
+        }
+
+        .profile-form {
+            background: rgba(20, 20, 35, 0.7);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Formation Styles */
+        .formations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .formation-card {
+            background: rgba(20, 20, 35, 0.7);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .formation-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+        }
+
+        .formation-image {
+            width: 100%;
+            height: 180px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .formation-category {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .formation-content {
+            padding: 20px;
+        }
+
+        .formation-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .formation-description {
+            color: #a0aec0;
+            font-size: 13px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .formation-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #a0aec0;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .formation-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stars {
+            color: #fbbf24;
+        }
+
+        .formation-link {
+            display: inline-block;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea, #9f7aea);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            width: 100%;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .formation-link:hover {
+            transform: scale(1.02);
+        }
+
+        /* Modal (gardé pour le stock, mais plus utilisé pour les produits) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-close {
+            font-size: 24px;
+            cursor: pointer;
+            color: #a0aec0;
+        }
+
+        .modal-close:hover {
+            color: #fff;
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+            
+            .sidebar .logo span, .nav-item span {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 80px;
+            }
+            
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .platform-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-section {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .formations-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                Vinted<span>Pro</span>
+            </div>
+            <div class="nav-menu">
+                <div class="nav-item" onclick="changePage('dashboard')">
+                    <i>🏠</i>
+                    <span>Accueil</span>
+                </div>
+                <div class="nav-item" onclick="changePage('dashboard')">
+                    <i>📊</i>
+                    <span>Tableau de bord</span>
+                </div>
+                <div class="nav-item" onclick="changePage('achatvente')">
+                    <i>🛒</i>
+                    <span>Achat / Vente</span>
+                </div>
+                <div class="nav-item" onclick="changePage('formation')">
+                    <i>📚</i>
+                    <span>Formation</span>
+                </div>
+                <div class="nav-item" onclick="changePage('stock')">
+                    <i>📦</i>
+                    <span>Gestionnaire de Stock</span>
+                </div>
+                <div class="nav-item" onclick="changePage('assistant')">
+                    <i>🤖</i>
+                    <span>Assistant IA</span>
+                </div>
+                <div class="nav-item" onclick="changePage('profil')">
+                    <i>👤</i>
+                    <span>Profil</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="page-title" id="pageTitle">Tableau de bord</div>
+                <div class="profile" onclick="changePage('profil')">
+                    <div class="profile-info">
+                        <div class="profile-name" id="headerName">Jean Dupont</div>
+                        <div class="profile-role" id="headerRole">Vendeur Expert</div>
+                    </div>
+                    <div class="profile-pic" id="headerAvatar">JD</div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div id="contentArea"></div>
+        </div>
+    </div>
+
+    <!-- Modal pour le stock (conservé) -->
+    <div class="modal" id="stockModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Ajouter un produit au stock</h3>
+                <span class="modal-close" onclick="closeStockModal()">&times;</span>
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>Nom du produit</label>
+                <input type="text" class="form-control" id="stockName" placeholder="Ex: Jean Levis">
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>Prix (€)</label>
+                <input type="number" class="form-control" id="stockPrice" placeholder="0.00">
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>Quantité</label>
+                <input type="number" class="form-control" id="stockQuantity" placeholder="1">
+            </div>
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label>Description</label>
+                <textarea class="form-control" id="stockDesc" rows="3" placeholder="Description du produit..."></textarea>
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="addStock()">Ajouter au stock</button>
+        </div>
+    </div>
+
+    <script>
+        // Données
+        let sales = JSON.parse(localStorage.getItem('sales')) || [];
+        let stock = JSON.parse(localStorage.getItem('stock')) || [];
+        let profile = JSON.parse(localStorage.getItem('profile')) || {
+            name: 'Jean Dupont',
+            email: 'jean.dupont@email.com',
+            phone: '06 12 34 56 78',
+            role: 'Vendeur Expert',
+            avatar: 'JD'
+        };
+
+        // Formations gratuites
+        const formations = [
+            {
+                id: 1,
+                title: "Les bases de Vinted",
+                description: "Apprenez à vendre sur Vinted de A à Z. Création de compte, mise en vente, expédition.",
+                image: "https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?w=400",
+                category: "Débutant",
+                duration: "2h30",
+                rating: 4.8,
+                reviews: 12453,
+                url: "https://youtube.com/watch?v=exemple1",
+                source: "YouTube"
+            },
+            {
+                id: 2,
+                title: "Photo de produits pro",
+                description: "Techniques de photographie pour mettre en valeur vos articles et vendre plus cher.",
+                image: "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?w=400",
+                category: "Photo",
+                duration: "1h45",
+                rating: 4.9,
+                reviews: 8756,
+                url: "https://youtube.com/watch?v=exemple2",
+                source: "YouTube"
+            },
+            {
+                id: 3,
+                title: "Négociation et vente",
+                description: "Comment négocier avec les acheteurs, répondre aux messages et conclure une vente.",
+                image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400",
+                category: "Négociation",
+                duration: "2h15",
+                rating: 4.7,
+                reviews: 6321,
+                url: "https://youtube.com/watch?v=exemple3",
+                source: "YouTube"
+            },
+            {
+                id: 4,
+                title: "Expédition et logistique",
+                description: "Guide complet sur l'emballage, les frais de port et le suivi des colis.",
+                image: "https://images.unsplash.com/photo-1580674285054-bed31e145f59?w=400",
+                category: "Logistique",
+                duration: "1h30",
+                rating: 4.6,
+                reviews: 4321,
+                url: "https://youtube.com/watch?v=exemple4",
+                source: "YouTube"
+            },
+            {
+                id: 5,
+                title: "Marketing pour vendeurs",
+                description: "Stratégies pour booster vos ventes, gérer votre stock et fidéliser les clients.",
+                image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400",
+                category: "Marketing",
+                duration: "3h",
+                rating: 4.9,
+                reviews: 9876,
+                url: "https://youtube.com/watch?v=exemple5",
+                source: "Udemy gratuit"
+            },
+            {
+                id: 6,
+                title: "Le Bon Coin expert",
+                description: "Maîtrisez toutes les astuces pour vendre rapidement sur Le Bon Coin.",
+                image: "https://images.unsplash.com/photo-1575505586569-4c7d4e9f2e9f?w=400",
+                category: "LeBonCoin",
+                duration: "2h",
+                rating: 4.5,
+                reviews: 5432,
+                url: "https://youtube.com/watch?v=exemple6",
+                source: "YouTube"
+            }
+        ];
+
+
+        // Graphiques
+        let revenueChart, platformChart;
+
+        // Mettre à jour l'en-tête avec les infos du profil
+        function updateHeader() {
+            document.getElementById('headerName').textContent = profile.name;
+            document.getElementById('headerRole').textContent = profile.role;
+            document.getElementById('headerAvatar').textContent = profile.avatar;
+        }
+
+        // Changer de page
+        function changePage(page) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+
+            const titles = {
+                'dashboard': 'Tableau de bord',
+                'achatvente': 'Achat / Vente',
+                'formation': 'Formation',
+                'stock': 'Gestionnaire de Stock',
+                'assistant': 'Assistant IA',
+                'profil': 'Profil'
+            };
+            document.getElementById('pageTitle').textContent = titles[page];
+            loadPage(page);
+        }
+
+        // Charger le contenu
+        function loadPage(page) {
+            const contentArea = document.getElementById('contentArea');
+            
+            switch(page) {
+                case 'dashboard':
+                    contentArea.innerHTML = getDashboardPage();
+                    setTimeout(() => {
+                        initCharts();
+                        updateCharts();
+                    }, 100);
+                    break;
+                case 'achatvente':
+                    contentArea.innerHTML = getAchatVentePage();
+                    break;
+                case 'stock':
+                    contentArea.innerHTML = getStockPage();
+                    break;
+                case 'assistant':
+                    contentArea.innerHTML = getAssistantPage();
+                    break;
+                case 'profil':
+                    contentArea.innerHTML = getProfilPage();
+                    break;
+                case 'formation':
+                    contentArea.innerHTML = getFormationPage();
+                    break;
+                default:
+                    contentArea.innerHTML = getDashboardPage();
+            }
+        }
+
+        // Page Dashboard
+        function getDashboardPage() {
+            const today = new Date().toDateString();
+            const todaySales = sales.filter(s => new Date(s.date).toDateString() === today);
+            const todayTotal = todaySales.reduce((sum, s) => sum + s.price, 0);
+            
+            const weekSales = sales.filter(s => {
+                const d = new Date(s.date);
+                const weekAgo = new Date();
+                weekAgo.setDate(weekAgo.getDate() - 7);
+                return d >= weekAgo;
+            });
+            const weekTotal = weekSales.reduce((sum, s) => sum + s.price, 0);
+
+            const monthSales = sales.filter(s => {
+                const d = new Date(s.date);
+                const monthAgo = new Date();
+                monthAgo.setMonth(monthAgo.getMonth() - 1);
+                return d >= monthAgo;
+            });
+            const monthTotal = monthSales.reduce((sum, s) => sum + s.price, 0);
+
+            const vintedTotal = sales.filter(s => s.platform === 'vinted').reduce((sum, s) => sum + s.price, 0);
+            const lbcTotal = sales.filter(s => s.platform === 'leboncoin').reduce((sum, s) => sum + s.price, 0);
+            const totalRevenue = sales.reduce((sum, s) => sum + s.price, 0);
+
+            return `
+                <!-- Revenue Card - TOTAL GÉNÉRAL -->
+                <div class="revenue-card animate-in">
+                    <div class="revenue-label">CHIFFRE D'AFFAIRES TOTAL</div>
+                    <div class="revenue-amount">${formatPrice(totalRevenue)}</div>
+                    <div class="revenue-percent">${sales.length} vente${sales.length > 1 ? 's' : ''}</div>
+                    <div class="revenue-footer">
+                        <div>📦 Toutes plateformes</div>
+                        <div>⏰ Depuis le début</div>
+                    </div>
+                </div>
+
+                <!-- KPI Grid -->
+                <div class="kpi-grid">
+                    <div class="kpi-card animate-in" style="animation-delay: 0.1s">
+                        <div class="kpi-title">Aujourd'hui</div>
+                        <div class="kpi-value">${formatPrice(todayTotal)}</div>
+                        <div class="kpi-change">▲ ${todaySales.length} vente(s)</div>
+                    </div>
+                    <div class="kpi-card animate-in" style="animation-delay: 0.2s">
+                        <div class="kpi-title">Cette semaine</div>
+                        <div class="kpi-value">${formatPrice(weekTotal)}</div>
+                        <div class="kpi-change">▲ ${weekSales.length} vente(s)</div>
+                    </div>
+                    <div class="kpi-card animate-in" style="animation-delay: 0.3s">
+                        <div class="kpi-title">Ce mois</div>
+                        <div class="kpi-value">${formatPrice(monthTotal)}</div>
+                        <div class="kpi-change">▲ ${monthSales.length} vente(s)</div>
+                    </div>
+                    <div class="kpi-card animate-in" style="animation-delay: 0.4s">
+                        <div class="kpi-title">Stock</div>
+                        <div class="kpi-value">${stock.reduce((sum, s) => sum + s.quantity, 0)}</div>
+                        <div class="kpi-change">📦 ${stock.length} produit(s)</div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts-grid">
+                    <div class="chart-card animate-in" style="animation-delay: 0.5s">
+                        <div class="chart-header">
+                            <div class="chart-title">Évolution des ventes</div>
+                            <div class="chart-period">30 jours</div>
+                        </div>
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                    <div class="chart-card animate-in" style="animation-delay: 0.6s">
+                        <div class="chart-header">
+                            <div class="chart-title">Répartition</div>
+                            <div class="chart-period">Vinted/LBC</div>
+                        </div>
+                        <canvas id="platformChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Platform Cards -->
+                <div class="platform-grid">
+                    <div class="platform-card animate-in" style="animation-delay: 0.7s">
+                        <div class="platform-header">
+                            <div class="platform-icon vinted">V</div>
+                            <h3 style="font-size: 15px;">Vinted</h3>
+                        </div>
+                        <div class="platform-stats">
+                            <div>
+                                <div class="platform-amount">${formatPrice(vintedTotal)}</div>
+                                <div class="platform-count">${sales.filter(s => s.platform === 'vinted').length} ventes</div>
+                            </div>
+                            <div class="platform-change">+${((vintedTotal/totalRevenue)*100 || 0).toFixed(1)}%</div>
+                        </div>
+                    </div>
+                    <div class="platform-card animate-in" style="animation-delay: 0.8s">
+                        <div class="platform-header">
+                            <div class="platform-icon lbc">LBC</div>
+                            <h3 style="font-size: 15px;">Le Bon Coin</h3>
+                        </div>
+                        <div class="platform-stats">
+                            <div>
+                                <div class="platform-amount">${formatPrice(lbcTotal)}</div>
+                                <div class="platform-count">${sales.filter(s => s.platform === 'leboncoin').length} ventes</div>
+                            </div>
+                            <div class="platform-change">+${((lbcTotal/totalRevenue)*100 || 0).toFixed(1)}%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Sale Form -->
+                <div class="add-sale-section animate-in" style="animation-delay: 0.9s">
+                    <div class="section-title">➕ Ajouter une vente</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Plateforme</label>
+                            <select class="form-control" id="salePlatform">
+                                <option value="vinted">Vinted</option>
+                                <option value="leboncoin">Le Bon Coin</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Produit</label>
+                            <input type="text" class="form-control" id="saleProduct" placeholder="Nom du produit">
+                        </div>
+                        <div class="form-group">
+                            <label>Prix (€)</label>
+                            <input type="number" class="form-control" id="salePrice" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" class="form-control" id="saleDate">
+                        </div>
+                        <div class="form-group" style="justify-content: flex-end;">
+                            <button class="btn btn-primary" style="margin-top: 18px;" onclick="addSale()">Ajouter</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Sales -->
+                <div class="sales-table-section animate-in" style="animation-delay: 1s">
+                    <div class="table-header">
+                        <div class="table-title">📋 Ventes récentes</div>
+                        <div class="table-actions">
+                            <button class="btn btn-outline" onclick="exportData()">Exporter</button>
+                            <button class="btn btn-outline" onclick="clearAllSales()">Tout effacer</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Plateforme</th>
+                                    <th>Produit</th>
+                                    <th>Prix</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${sales.sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 8).map(sale => `
+                                    <tr>
+                                        <td>${new Date(sale.date).toLocaleDateString('fr-FR')}</td>
+                                        <td><span class="badge ${sale.platform === 'vinted' ? 'badge-vinted' : 'badge-lbc'}">${sale.platform === 'vinted' ? 'Vinted' : 'Le Bon Coin'}</span></td>
+                                        <td>${sale.product}</td>
+                                        <td><strong>${formatPrice(sale.price)}</strong></td>
+                                        <td><span class="delete-btn" onclick="deleteSale(${sale.id})">🗑️</span></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Page Achat/Vente
+        function getAchatVentePage() {
+            return `
+                <div class="sales-table-section">
+                    <div class="table-header">
+                        <div class="table-title">📋 Toutes les ventes</div>
+                        <div class="table-actions">
+                            <button class="btn btn-primary" onclick="openAddSaleForm()">+ Nouvelle vente</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Plateforme</th>
+                                    <th>Produit</th>
+                                    <th>Prix</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${sales.sort((a,b) => new Date(b.date) - new Date(a.date)).map(sale => `
+                                    <tr>
+                                        <td>${new Date(sale.date).toLocaleDateString('fr-FR')}</td>
+                                        <td><span class="badge ${sale.platform === 'vinted' ? 'badge-vinted' : 'badge-lbc'}">${sale.platform === 'vinted' ? 'Vinted' : 'Le Bon Coin'}</span></td>
+                                        <td>${sale.product}</td>
+                                        <td><strong>${formatPrice(sale.price)}</strong></td>
+                                        <td><span class="delete-btn" onclick="deleteSale(${sale.id})">🗑️ Supprimer</span></td>
+                                    </tr>
+                                `).join('')}
+                                ${sales.length === 0 ? '<tr><td colspan="5" style="text-align: center; padding: 50px;">Aucune vente enregistrée</td></tr>' : ''}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Page Formation (uniquement les formations)
+        function getFormationPage() {
+            return `
+                <div style="margin-bottom: 40px;">
+                    <h2 style="margin-bottom: 20px;">📚 Formations gratuites</h2>
+                    <div class="formations-grid">
+                        ${formations.map(formation => `
+                            <div class="formation-card">
+                                <div class="formation-image" style="background-image: url('${formation.image}')">
+                                    <span class="formation-category">${formation.category}</span>
+                                </div>
+                                <div class="formation-content">
+                                    <h3 class="formation-title">${formation.title}</h3>
+                                    <p class="formation-description">${formation.description}</p>
+                                    <div class="formation-meta">
+                                        <span>⏱️ ${formation.duration}</span>
+                                        <span>📺 ${formation.source}</span>
+                                    </div>
+                                    <div class="formation-meta">
+                                        <span class="formation-rating">
+                                            <span class="stars">★★★★★</span>
+                                            ${formation.rating} (${formation.reviews.toLocaleString()} avis)
+                                        </span>
+                                    </div>
+                                    <a href="${formation.url}" target="_blank" class="formation-link">Voir la formation</a>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Page Stock
+        function getStockPage() {
+            return `
+                <div class="sales-table-section">
+                    <div class="table-header">
+                        <div class="table-title">📦 Gestionnaire de Stock</div>
+                        <div class="table-actions">
+                            <button class="btn btn-primary" onclick="openStockModal()">+ Nouveau produit</button>
+                        </div>
+                    </div>
+                    
+                    <div class="stock-grid">
+                        ${stock.map(item => `
+                            <div class="stock-card">
+                                <div class="stock-header">
+                                    <span class="badge ${item.quantity > 0 ? 'badge-vinted' : 'badge-lbc'}">
+                                        ${item.quantity > 0 ? 'En stock' : 'Rupture'}
+                                    </span>
+                                </div>
+                                <div class="stock-name">${item.name}</div>
+                                <div class="stock-price">${formatPrice(item.price)}</div>
+                                <div class="stock-details">
+                                    <span>Quantité: ${item.quantity}</span>
+                                    <span>${item.description || ''}</span>
+                                </div>
+                                <div class="stock-quantity">
+                                    <input type="number" class="quantity-input" id="qty_${item.id}" value="${item.quantity}" min="0">
+                                    <button class="btn btn-outline btn-sm" onclick="updateStockQuantity(${item.id})">Mettre à jour</button>
+                                </div>
+                                <div class="stock-actions">
+                                    <button class="btn btn-outline btn-sm" onclick="deleteStockItem(${item.id})">Supprimer</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Page Assistant IA
+        function getAssistantPage() {
+            return `
+                <div class="sales-table-section">
+                    <div class="table-header">
+                        <div class="table-title">🤖 Assistant IA</div>
+                    </div>
+                    
+                    <div class="chat-container" id="chatContainer">
+                        <div class="message ai">
+                            <div class="message-content">
+                                Bonjour ! Je suis votre assistant virtuel. Je peux vous aider avec :
+                                • Analyse de vos ventes
+                                • Conseils de prix
+                                • Gestion de stock
+                                • Tendances du marché
+                                • Techniques de négociation
+                                • Et bien plus encore !
+                                <br><br>
+                                Posez-moi toutes vos questions !
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="Posez votre question..." onkeypress="if(event.key === 'Enter') sendMessage()">
+                        <button class="btn btn-primary" onclick="sendMessage()">Envoyer</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Page Profil
+        function getProfilPage() {
+            return `
+                <div class="profile-section">
+                    <div class="profile-card">
+                        <div class="profile-avatar" onclick="changeAvatar()">${profile.avatar}</div>
+                        <h3 style="margin-bottom: 10px;">${profile.name}</h3>
+                        <p style="color: #a0aec0; margin-bottom: 20px;">${profile.role}</p>
+                        <button class="btn btn-outline" style="width: 100%;" onclick="changeAvatar()">Changer la photo</button>
+                    </div>
+                    
+                    <div class="profile-form">
+                        <h3 style="margin-bottom: 20px;">Informations personnelles</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Nom complet</label>
+                                <input type="text" class="form-control" id="profileName" value="${profile.name}">
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" class="form-control" id="profileEmail" value="${profile.email}">
+                            </div>
+                            <div class="form-group">
+                                <label>Téléphone</label>
+                                <input type="tel" class="form-control" id="profilePhone" value="${profile.phone}">
+                            </div>
+                            <div class="form-group">
+                                <label>Rôle</label>
+                                <input type="text" class="form-control" id="profileRole" value="${profile.role}">
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 30px; display: flex; gap: 15px;">
+                            <button class="btn btn-primary" onclick="saveProfile()">Sauvegarder</button>
+                            <button class="btn btn-outline" onclick="resetProfile()">Annuler</button>
+                        </div>
+                        
+                        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                            <h4 style="margin-bottom: 15px;">Statistiques personnelles</h4>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div>
+                                    <div style="color: #a0aec0;">Total ventes</div>
+                                    <div style="font-size: 24px; font-weight: bold;">${sales.length}</div>
+                                </div>
+                                <div>
+                                    <div style="color: #a0aec0;">CA total</div>
+                                    <div style="font-size: 24px; font-weight: bold;">${formatPrice(sales.reduce((sum, s) => sum + s.price, 0))}</div>
+                                </div>
+                                <div>
+                                    <div style="color: #a0aec0;">Produits en stock</div>
+                                    <div style="font-size: 24px; font-weight: bold;">${stock.length}</div>
+                                </div>
+                                <div>
+                                    <div style="color: #a0aec0;">Membre depuis</div>
+                                    <div style="font-size: 14px;">Janvier 2024</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialiser les graphiques
+        function initCharts() {
+            const ctx1 = document.getElementById('revenueChart')?.getContext('2d');
+            const ctx2 = document.getElementById('platformChart')?.getContext('2d');
+
+            if (ctx1) {
+                revenueChart = new Chart(ctx1, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Revenus',
+                            data: [],
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#667eea',
+                            pointBorderWidth: 2,
+                            pointRadius: 3,
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false,
+                                    color: 'rgba(255,255,255,0.1)'
+                                },
+                                ticks: {
+                                    color: '#a0aec0',
+                                    maxTicksLimit: 6,
+                                    font: {
+                                        size: 9
+                                    }
+                                }
+                            },
+                            y: {
+                                grid: {
+                                    color: 'rgba(255,255,255,0.1)'
+                                },
+                                ticks: {
+                                    color: '#a0aec0',
+                                    callback: function(value) {
+                                        return value + '€';
+                                    },
+                                    font: {
+                                        size: 9
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            if (ctx2) {
+                platformChart = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Vinted', 'Le Bon Coin'],
+                        datasets: [{
+                            data: [0, 0],
+                            backgroundColor: ['#0066FF', '#FF6B00'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#a0aec0',
+                                    font: {
+                                        size: 10
+                                    },
+                                    boxWidth: 10,
+                                    padding: 8
+                                }
+                            }
+                        },
+                        cutout: '65%'
+                    }
+                });
+            }
+        }
+
+        // Mettre à jour les graphiques
+        function updateCharts() {
+            if (!revenueChart || !platformChart) return;
+
+            const last30Days = [];
+            const labels = [];
+            
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                labels.push(date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }));
+                
+                const dayTotal = sales
+                    .filter(s => new Date(s.date).toDateString() === date.toDateString())
+                    .reduce((sum, s) => sum + s.price, 0);
+                
+                last30Days.push(dayTotal);
+            }
+
+            revenueChart.data.labels = labels;
+            revenueChart.data.datasets[0].data = last30Days;
+            revenueChart.update();
+
+            const vintedCount = sales.filter(s => s.platform === 'vinted').length;
+            const lbcCount = sales.filter(s => s.platform === 'leboncoin').length;
+            
+            platformChart.data.datasets[0].data = [vintedCount, lbcCount];
+            platformChart.update();
+        }
+
+        // FONCTIONS VENTES
+        function addSale() {
+            const platform = document.getElementById('salePlatform')?.value || 'vinted';
+            const product = document.getElementById('saleProduct')?.value;
+            const price = parseFloat(document.getElementById('salePrice')?.value);
+            let date = document.getElementById('saleDate')?.value;
+
+            if (!product || !price) {
+                alert('Veuillez remplir tous les champs');
+                return;
+            }
+
+            if (!date) {
+                date = new Date().toISOString().split('T')[0];
+            }
+
+            const newSale = {
+                id: Date.now(),
+                platform,
+                product,
+                price,
+                date: new Date(date).toISOString()
+            };
+
+            sales.push(newSale);
+            localStorage.setItem('sales', JSON.stringify(sales));
+
+            document.getElementById('saleProduct').value = '';
+            document.getElementById('salePrice').value = '';
+            document.getElementById('saleDate').value = '';
+
+            loadPage('dashboard');
+        }
+
+        function deleteSale(id) {
+            if (confirm('Voulez-vous vraiment supprimer cette vente ?')) {
+                sales = sales.filter(s => s.id !== id);
+                localStorage.setItem('sales', JSON.stringify(sales));
+                loadPage('dashboard');
+            }
+        }
+
+        function clearAllSales() {
+            if (confirm('Voulez-vous vraiment effacer TOUTES les ventes ?')) {
+                sales = [];
+                localStorage.setItem('sales', JSON.stringify(sales));
+                loadPage('dashboard');
+            }
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(sales, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            const exportFileDefaultName = 'ventes.json';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        function openAddSaleForm() {
+            document.getElementById('saleDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('saleProduct').focus();
+        }
+
+        // FONCTIONS STOCK
+        function openStockModal() {
+            document.getElementById('stockModal').classList.add('active');
+        }
+
+        function closeStockModal() {
+            document.getElementById('stockModal').classList.remove('active');
+            document.getElementById('stockName').value = '';
+            document.getElementById('stockPrice').value = '';
+            document.getElementById('stockQuantity').value = '';
+            document.getElementById('stockDesc').value = '';
+        }
+
+        function addStock() {
+            const name = document.getElementById('stockName').value;
+            const price = parseFloat(document.getElementById('stockPrice').value);
+            const quantity = parseInt(document.getElementById('stockQuantity').value) || 1;
+            const description = document.getElementById('stockDesc').value;
+
+            if (!name || !price) {
+                alert('Veuillez remplir tous les champs');
+                return;
+            }
+
+            const newItem = {
+                id: Date.now(),
+                name,
+                price,
+                quantity,
+                description
+            };
+
+            stock.push(newItem);
+            localStorage.setItem('stock', JSON.stringify(stock));
+            
+            closeStockModal();
+            loadPage('stock');
+        }
+
+        function updateStockQuantity(id) {
+            const input = document.getElementById(`qty_${id}`);
+            const newQuantity = parseInt(input.value);
+            
+            const item = stock.find(s => s.id === id);
+            if (item) {
+                item.quantity = newQuantity;
+                localStorage.setItem('stock', JSON.stringify(stock));
+                loadPage('stock');
+            }
+        }
+
+        function deleteStockItem(id) {
+            if (confirm('Voulez-vous vraiment supprimer ce produit ?')) {
+                stock = stock.filter(s => s.id !== id);
+                localStorage.setItem('stock', JSON.stringify(stock));
+                loadPage('stock');
+            }
+        }
+
+        // FONCTIONS ASSISTANT IA
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            const chatContainer = document.getElementById('chatContainer');
+            
+            chatContainer.innerHTML += `
+                <div class="message user">
+                    <div class="message-content">${message}</div>
+                </div>
+            `;
+
+            setTimeout(() => {
+                const reponse = getAIResponse(message);
+                chatContainer.innerHTML += `
+                    <div class="message ai">
+                        <div class="message-content">${reponse}</div>
+                    </div>
+                `;
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }, 1000);
+
+            input.value = '';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function getAIResponse(question) {
+            question = question.toLowerCase();
+            
+            if (question.includes('négociation') || question.includes('nego')) {
+                return "💬 Techniques de négociation :\n\n1. Restez toujours poli et professionnel\n2. Proposez un prix légèrement au-dessus de votre prix cible\n3. Mettez en avant la qualité et l'état du produit\n4. Proposez des lots ou des frais de port offerts\n5. Ne descendez jamais en dessous de votre prix minimum\n6. Répondez rapidement aux messages\n\nEn moyenne, les acheteurs négocient -15% sur Vinted et -20% sur Le Bon Coin.";
+            }
+            else if (question.includes('vente') || question.includes('vendre')) {
+                return "📊 Analyse de vos ventes :\n\nVous avez actuellement " + sales.length + " ventes pour un total de " + formatPrice(sales.reduce((sum, s) => sum + s.price, 0)) + ".\n\nPrix moyen : " + formatPrice(sales.reduce((sum, s) => sum + s.price, 0) / sales.length) + "\nMeilleure vente : " + formatPrice(Math.max(...sales.map(s => s.price))) + "\nPlateforme la plus active : " + (sales.filter(s => s.platform === 'vinted').length > sales.filter(s => s.platform === 'leboncoin').length ? 'Vinted' : 'Le Bon Coin');
+            }
+            else if (question.includes('stock') || question.includes('inventaire')) {
+                const totalStock = stock.reduce((sum, s) => sum + s.quantity, 0);
+                const stockValue = stock.reduce((sum, s) => sum + (s.price * s.quantity), 0);
+                return "📦 Gestion de stock :\n\nProduits en stock : " + stock.length + "\nArticles total : " + totalStock + "\nValeur totale : " + formatPrice(stockValue) + "\n\n" + (stock.filter(s => s.quantity === 0).length > 0 ? "⚠️ " + stock.filter(s => s.quantity === 0).length + " produit(s) en rupture" : "✅ Tous les produits sont en stock");
+            }
+            else if (question.includes('prix') || question.includes('tarif')) {
+                return "💰 Conseils de prix :\n\n• Jeans : 15-30€ selon l'état\n• T-shirts : 5-15€\n• Vestes : 25-50€\n• Chaussures : 20-45€\n• Électronique : 50-70% du prix neuf\n\nAstuce : Comparez avec 3-4 annonces similaires avant de fixer votre prix. Photos de qualité = prix plus élevé !";
+            }
+            else if (question.includes('photo')) {
+                return "📸 Conseils photo :\n\n• Lumière naturelle (pas de flash)\n• Fond neutre (blanc de préférence)\n• Prenez 5-6 photos sous différents angles\n• Montrez les défauts clairement\n• Photo de l'étiquette pour la taille\n• Utilisez un mannequin ou cintre pour les vêtements\n\nLes annonces avec belles photos se vendent 30% plus vite !";
+            }
+            else if (question.includes('vinted')) {
+                const vintedSales = sales.filter(s => s.platform === 'vinted');
+                return "🟦 Vinted :\n\nVentes : " + vintedSales.length + "\nTotal : " + formatPrice(vintedSales.reduce((sum, s) => sum + s.price, 0)) + "\nMoyenne : " + formatPrice(vintedSales.reduce((sum, s) => sum + s.price, 0) / (vintedSales.length || 1)) + "\n\nConseils Vinted :\n• Mettez en favori pour attirer l'attention\n• Répondez dans l'heure pour plus de chances\n• Proposez des lots pour augmenter le panier moyen";
+            }
+            else if (question.includes('leboncoin') || question.includes('lbc')) {
+                const lbcSales = sales.filter(s => s.platform === 'leboncoin');
+                return "🟧 Le Bon Coin :\n\nVentes : " + lbcSales.length + "\nTotal : " + formatPrice(lbcSales.reduce((sum, s) => sum + s.price, 0)) + "\nMoyenne : " + formatPrice(lbcSales.reduce((sum, s) => sum + s.price, 0) / (lbcSales.length || 1)) + "\n\nConseils Le Bon Coin :\n• Soyez précis sur la localisation\n• Privilégiez la remise en main propre\n• Les annonces renouvelées gagnent en visibilité";
+            }
+            else if (question.includes('bonjour') || question.includes('salut')) {
+                return "Bonjour ! Comment puis-je vous aider aujourd'hui ? Je peux vous parler de vos ventes, de votre stock, vous donner des conseils de négociation ou de photo. Posez-moi une question précise !";
+            }
+            else if (question.includes('aide') || question.includes('help')) {
+                return "🤖 Je peux vous aider avec :\n\n• 📊 Analyse de vos ventes\n• 📦 Gestion de stock\n• 💬 Techniques de négociation\n• 📸 Conseils photo\n• 💰 Estimation des prix\n• 📈 Tendances Vinted/LBC\n\nQue souhaitez-vous savoir ?";
+            }
+            else {
+                return "Merci pour votre question ! Pour mieux vous aider, je vous suggère de me demander :\n- 'Mes ventes' pour vos statistiques\n- 'Mon stock' pour l'inventaire\n- 'Négociation' pour des techniques\n- 'Photo' pour des conseils photo\n- 'Prix' pour des estimations\n- 'Vinted' ou 'LeBonCoin' pour les stats par plateforme";
+            }
+        }
+
+        // FONCTIONS PROFIL
+        function saveProfile() {
+            profile = {
+                name: document.getElementById('profileName').value,
+                email: document.getElementById('profileEmail').value,
+                phone: document.getElementById('profilePhone').value,
+                role: document.getElementById('profileRole').value,
+                avatar: profile.avatar
+            };
+            
+            localStorage.setItem('profile', JSON.stringify(profile));
+            updateHeader();
+            loadPage('profil');
+            alert('Profil mis à jour avec succès !');
+        }
+
+        function resetProfile() {
+            loadPage('profil');
+        }
+
+        function changeAvatar() {
+            const letters = prompt("Entrez les initiales (2 lettres max)", profile.avatar);
+            if (letters && letters.length <= 2) {
+                profile.avatar = letters.toUpperCase();
+                localStorage.setItem('profile', JSON.stringify(profile));
+                updateHeader();
+                loadPage('profil');
+            }
+        }
+
+        // UTILITAIRES
+        function formatPrice(price) {
+            return price.toFixed(2).replace('.', ',') + ' €';
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', () => {
+            updateHeader();
+            loadPage('dashboard');
+            document.querySelectorAll('.nav-item')[0].classList.add('active');
+        });
+    </script>
+</body>
+</html>
